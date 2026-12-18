@@ -85,3 +85,12 @@ test('serializar e ler fecham o ciclo', () => {
   assert.deepEqual(puro(ler(serializar(e), null)), e);
   assert.deepEqual(JSON.parse(serializar(e)).v, 3);
 });
+
+// O atalho rodrigorosar.com.br/suporte dá 404 quando o GTM do site acrescenta
+// ?utm_source=…&xcod=…&sck=… ao link (18/12/2026). A trilha aponta direto para
+// o WhatsApp do Suporte (+55 47 98916-3007), que aceita parâmetros extras.
+test('link de suporte da trilha vai direto ao WhatsApp do Suporte', () => {
+  const html = readFileSync(join(ROOT, 'comecar', 'index.html'), 'utf8');
+  assert.doesNotMatch(html, /rodrigorosar\.com\.br\/suporte/);
+  assert.match(html, /href="https:\/\/api\.whatsapp\.com\/send\?phone=5547989163007&amp;text=[^"]+"/);
+});
