@@ -78,3 +78,17 @@ Sucesso: o aluno abre no celular, entende em segundos onde está e o que fazer a
   persistência ao recarregar, migração do formato antigo, teclado e ausência de corte em 375 px.
 - Capturas de tela em 375, 768 e 1440 px.
 - Publicação só depois do OK: push em `main`, conferência por `curl` (HTTP 200 + marcador).
+
+## Revisão de 18/12/2026 (tarde): formato em cards
+
+Pedido do Rodrigo depois da publicação: visualização em cards, "pegando de referência a forma como
+tava antes" (HTML do time), com foco em usabilidade, página leve e fácil orientação.
+
+- **Formato:** uma fase por vez num card grande, mapa de fases 1 a 9 + bandeira no topo (toque em
+  qualquer fase), botões Anterior / ação da fase / Próxima fase, aviso de conquista ao concluir,
+  cartão final com a lista do que foi conquistado e "Rever a trilha desde o início".
+- **Mantido da versão em lista:** marca do Instituto, desfazer fase, progresso salvo e migração do
+  formato antigo, teclado, sem JS os nove cards aparecem empilhados, link direto do Suporte.
+- **Mais leve:** sai a DM Serif (uma fonte a menos); fundo off-white com cards brancos.
+- **Orientação:** contador "N de 9 concluídas" + mapa com a fase atual destacada; o card diz "Fase N de 9".
+- **Regra nova:** `Trilha.ir(estado, n)` (mostrar fase sem mexer nas concluídas), testada.
