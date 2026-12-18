@@ -267,3 +267,13 @@ Três decisões que valem entender:
    botão funciona como link comum e a venda acontece.
 3. **Isso não é um cofre.** A página não é segredo e o endereço pode ser repassado.
    A confirmação filtra o caso comum, não um ataque.
+
+## Trilha de início do aluno (/comecar/)
+
+`comecar/index.html` é editada à mão (não sai do `vendas.html`). As regras da
+trilha (marcar, desmarcar, abrir a próxima, migrar o progresso do HTML antigo do
+time) ficam em `comecar/trilha.js` e são testadas por
+`node --test scripts/testar-trilha.mjs`, que também roda no CI. A página em si
+se confere no navegador: 320 px sem rolagem lateral, teclado, JavaScript
+desligado (todas as fases abertas). Desenho em
+`docs/superpowers/specs/2026-12-18-trilha-comecar-design.md`.
