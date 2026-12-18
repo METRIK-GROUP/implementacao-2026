@@ -23,3 +23,6 @@ exclude:
   - .githooks
   - .gitattributes
   - README.md
+  # docs/ guarda os desenhos técnicos (specs e planos) e o PRODUCT.md. Até
+  # 18/12/2026 eles ficavam abertos na web, sem servir a ninguém.
+  - docs
