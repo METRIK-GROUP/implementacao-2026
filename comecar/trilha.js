@@ -166,9 +166,13 @@ var Trilha = (function () {
     var comportamento = reduzMovimento() ? 'auto' : 'smooth';
     // espera o fechamento da fase anterior para não rolar para um ponto que ainda se move
     window.setTimeout(function () {
-      el.scrollIntoView({ behavior: comportamento, block: 'start' });
+      // só rola se o destino (já aberto) não couber inteiro na tela
+      var caixa = el.getBoundingClientRect();
+      if (caixa.top < 0 || caixa.bottom > window.innerHeight) {
+        el.scrollIntoView({ behavior: comportamento, block: 'start' });
+      }
       if (foco) foco.focus({ preventScroll: true });
-    }, reduzMovimento() ? 0 : 240);
+    }, reduzMovimento() ? 0 : 300);
   }
 
   function mudar(novo) {
