@@ -20,7 +20,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const codigo = readFileSync(join(ROOT, 'comecar', 'trilha.js'), 'utf8');
 const contexto = vm.createContext({});
 vm.runInContext(`${codigo};this.Trilha=Trilha;`, contexto);
-const { ler, marcar, desmarcar, alternar, serializar, proximaPendente, TOTAL } = contexto.Trilha;
+const { ler, marcar, desmarcar, alternar, ir, serializar, proximaPendente, TOTAL } = contexto.Trilha;
 
 // Objetos criados dentro do vm têm outro Object.prototype; deepEqual estrito
 // compara protótipos, então normalizamos pelo JSON.
@@ -93,4 +93,14 @@ test('link de suporte da trilha vai direto ao WhatsApp do Suporte', () => {
   const html = readFileSync(join(ROOT, 'comecar', 'index.html'), 'utf8');
   assert.doesNotMatch(html, /rodrigorosar\.com\.br\/suporte/);
   assert.match(html, /href="https:\/\/api\.whatsapp\.com\/send\?phone=5547989163007&amp;text=[^"]+"/);
+});
+
+test('ir mostra a fase pedida sem mexer nas concluídas', () => {
+  assert.deepEqual(puro(ir({ feitas: [0, 1], aberta: 2 }, 5)), { feitas: [0, 1], aberta: 5 });
+  assert.deepEqual(puro(ir({ feitas: [0, 1], aberta: 2 }, 0)), { feitas: [0, 1], aberta: 0 });
+});
+
+test('ir ignora fase fora de 0..8', () => {
+  assert.deepEqual(puro(ir({ feitas: [0], aberta: 1 }, 9)), { feitas: [0], aberta: 1 });
+  assert.deepEqual(puro(ir({ feitas: [0], aberta: 1 }, -1)), { feitas: [0], aberta: 1 });
 });

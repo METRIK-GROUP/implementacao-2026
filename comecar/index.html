@@ -11,13 +11,12 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <script>
-  // Marca a página como "com JavaScript" antes da primeira pintura: as fases
-  // 2 a 9 já nascem fechadas, sem abrir e encolher (CLS). Se trilha.js não
-  // carregar ou falhar, trilhaSemJs() reabre tudo e os links seguem visíveis.
+  // Marca a página como "com JavaScript" antes da primeira pintura: só o card
+  // atual aparece, sem mostrar os nove e encolher (CLS). Se trilha.js não
+  // carregar ou falhar, trilhaSemJs() volta a mostrar todos os cards.
   document.documentElement.classList.add('js');
   function trilhaSemJs() {
     document.documentElement.classList.remove('js');
-    [].forEach.call(document.querySelectorAll('.fase-cab'), function (b) { b.setAttribute('aria-expanded', 'true'); });
   }
 </script>
 <meta name="theme-color" content="#1E1E1E">
@@ -25,6 +24,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!--
   Trilha de início do aluno da Implementação. Página de aluno: fora do Google
   (noindex) e fora do sitemap, como /upgrade/. Chega-se a ela por link.
+  Formato em cards, uma fase por vez, a partir do HTML original do time.
   Spec: docs/superpowers/specs/2026-12-18-trilha-comecar-design.md
 -->
 <meta name="robots" content="noindex, follow">
@@ -41,129 +41,148 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231E1E1E'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Maven Pro,Arial,sans-serif' font-weight='800' font-size='16' fill='%23fff'%3EIP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Maven+Pro:wght@600;700&family=DM+Serif+Display:ital@1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Maven+Pro:wght@600;700&display=swap">
 <style>
 :root{
   --black:#1E1E1E;--graphite:#3D3D3A;--g700:#5F5E5A;--g500:#6B6864;--g300:#9F9D94;--g100:#D3D1C7;
   --offwhite:#F5F4F0;--white:#FFFFFF;
   --ease:cubic-bezier(.25,1,.5,1);
-  --marca:32px;--vao:14px;
+  --no:32px;
 }
+@media(max-width:399px){:root{--no:28px}}
+@media(max-width:359px){:root{--no:26px}}
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-padding-top:16px}
-body{font:400 16px/1.6 'Inter',Arial,sans-serif;color:var(--black);background:var(--white);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:12px;scrollbar-gutter:stable}
+body{font:400 16px/1.6 'Inter',Arial,sans-serif;color:var(--black);background:var(--offwhite);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 h1,h2{text-wrap:balance}
 p,li{text-wrap:pretty}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:disabled{cursor:default}
 svg{flex:none}
 :focus-visible{outline:2px solid var(--black);outline-offset:3px;border-radius:8px}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
-.pagina{max-width:680px;margin:0 auto;padding:28px 20px 48px}
-@media(min-width:640px){.pagina{padding:56px 32px 72px}}
+.pagina{max-width:680px;margin:0 auto;padding:24px 16px 48px}
+@media(min-width:640px){.pagina{padding:48px 32px 72px}}
 
 /* cabeçalho */
-.topo{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--g100)}
+.topo{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .topo img{display:block;width:auto;height:30px}
 .topo small{font-size:14px;color:var(--g700)}
-.intro{padding:32px 0 8px}
+.intro{padding:28px 0 0}
 h1{font:700 28px/1.15 'Maven Pro',Arial,sans-serif;letter-spacing:-.01em}
 @media(min-width:640px){h1{font-size:34px}}
-.intro p{margin-top:10px;max-width:56ch;color:var(--g700)}
+.intro p{margin-top:8px;max-width:56ch;color:var(--g700)}
 
-/* progresso */
-.progresso{margin:24px 0 8px}
-.progresso-linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;font-size:14px;color:var(--g700)}
-.progresso-linha b{font-weight:600;color:var(--black);font-variant-numeric:tabular-nums}
-.barra{margin-top:8px;height:4px;border-radius:2px;background:var(--g100);overflow:hidden}
-.barra i{display:block;height:100%;background:var(--black);transform-origin:left;transform:scaleX(0);transition:transform .4s var(--ease)}
-html:not(.js) .progresso{display:none}
-#proxima{min-width:0;text-align:right}
-@media(max-width:479px){.progresso-linha{flex-direction:column;align-items:flex-start}#proxima{text-align:left}}
+/* mapa de fases */
+.contador{margin-top:24px;font-size:14px;color:var(--g700)}
+.contador{font-weight:500;font-variant-numeric:tabular-nums}
+.mapa{position:relative;margin:12px 0 20px}
+.mapa ol{position:relative;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.mapa ol::before,.mapa-fill{content:"";position:absolute;left:calc(var(--no)/2);right:calc(var(--no)/2);top:50%;height:2px;margin-top:-1px;background:var(--g100);border-radius:2px}
+.mapa-fill{background:var(--black);transform-origin:left center;transform:scaleX(0);transition:transform .45s var(--ease)}
+.mapa li{position:relative;z-index:1}
+.no{display:grid;place-items:center;width:var(--no);height:var(--no);border-radius:50%;border:1.5px solid var(--g300);background:var(--white);font:600 13px/1 'Inter',Arial,sans-serif;color:var(--g700);font-variant-numeric:tabular-nums;transition:background .2s,border-color .2s,color .2s,transform .25s var(--ease)}
+.no svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.no .ok{display:none}
+.no.feito{background:var(--black);border-color:var(--black);color:var(--white)}
+.no.feito .num{display:none}
+.no.feito .ok{display:block}
+.no[aria-current="step"]{border-color:var(--black);border-width:2px;color:var(--black);transform:scale(1.15);box-shadow:0 0 0 4px var(--offwhite)}
+.no.feito[aria-current="step"]{color:var(--white)}
+.no-fim svg{display:block;width:15px;height:15px;stroke-width:2.2}
+.no:disabled{opacity:.45}
+@media(hover:hover){.no:not(:disabled):not([aria-current="step"]):hover{border-color:var(--black);color:var(--black)}.no.feito:not([aria-current="step"]):hover{color:var(--white);background:var(--graphite)}}
+html:not(.js) .mapa,html:not(.js) .contador{display:none}
 
-/* lista de fases: linha do tempo à esquerda, sem cartões */
-.fases{list-style:none;margin-top:16px}
-.fase{position:relative}
-.fase::before{content:"";position:absolute;left:calc(var(--marca)/2 - .5px);top:calc(14px + var(--marca) + 4px);bottom:-10px;width:1px;background:var(--g100)}
-.fase:last-child::before{display:none}
-.fase.feita::before{background:var(--black)}
-.fase-h{font-size:inherit;font-weight:inherit}
-.fase-cab{display:grid;grid-template-columns:var(--marca) 1fr 20px;column-gap:var(--vao);align-items:start;width:100%;min-height:60px;padding:14px 0;text-align:left;border-radius:10px}
-.marca{position:relative;display:grid;place-items:center;width:var(--marca);height:var(--marca);border-radius:50%;border:1.5px solid var(--g300);background:var(--white);font:600 14px/1 'Inter',Arial,sans-serif;color:var(--g700);font-variant-numeric:tabular-nums;transition:background .2s,border-color .2s,color .2s}
-.marca svg{position:absolute;width:16px;height:16px;fill:none;stroke:var(--white);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24}
-.fase.aberta:not(.feita) .marca{border-color:var(--black);color:var(--black)}
-.fase.feita .marca{background:var(--black);border-color:var(--black);color:transparent}
-.fase.feita .marca svg{stroke-dashoffset:0;transition:stroke-dashoffset .35s .05s var(--ease)}
-.cab-txt{display:block;padding-top:4px}
-.titulo{display:block;font:600 17px/1.3 'Maven Pro',Arial,sans-serif;letter-spacing:-.005em}
-.resumo,.conquista{text-wrap:pretty;display:block;margin-top:2px;font-size:14px;line-height:1.45;color:var(--g700)}
-.conquista{display:none}
-.fase.feita .resumo{display:none}
-.fase.feita .conquista{display:block}
-.fase.feita .titulo{color:var(--graphite)}
-.seta{width:20px;height:20px;margin-top:6px;fill:none;stroke:var(--g700);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .24s var(--ease)}
-.fase.aberta .seta{transform:rotate(180deg)}
-html:not(.js) .seta{display:none}
-@media(hover:hover){.fase-cab:hover .titulo{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}}
-
-/* corpo da fase: abre e fecha pela altura do grid, sem medir em JS */
-.fase-corpo{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s var(--ease),visibility 0s}
-html.js .fase:not(.aberta) .fase-corpo{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s var(--ease),visibility 0s .22s}
-.fase-dentro{min-height:0;overflow:hidden;padding-left:calc(var(--marca) + var(--vao))}
-.fase-dentro>:first-child{margin-top:2px}
-.fase-dentro>:last-child{margin-bottom:22px}
+/* cards */
+.cards{display:grid;gap:16px}
+.card{background:var(--white);border:1px solid var(--g100);border-radius:16px;padding:24px 20px 20px}
+@media(min-width:640px){.card{padding:32px 32px 24px}}
+html.js .card[data-n]:not(.atual){display:none}
+html.js .card.atual,html.js .final:not([hidden]){animation:entra .32s var(--ease) both}
+@keyframes entra{from{opacity:0;transform:translateX(var(--dx,18px))}to{opacity:1;transform:none}}
+.card-topo{display:flex;gap:16px;align-items:flex-start}
+.arte{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:14px;background:var(--offwhite)}
+.arte svg{width:36px;height:36px;fill:none;stroke:var(--black);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:640px){.arte{width:76px;height:76px;border-radius:16px}.arte svg{width:42px;height:42px}}
+.passo{font-size:14px;font-weight:500;color:var(--g700);font-variant-numeric:tabular-nums}
+.selo{display:none}
+.card.feita .selo{display:inline}
+.card h2{margin-top:2px;font:700 22px/1.25 'Maven Pro',Arial,sans-serif;letter-spacing:-.005em}
+.card h2:focus{outline:none}
+@media(min-width:640px){.card h2{font-size:24px}}
+.sub{margin-top:4px;font-size:15px;line-height:1.5;color:var(--g700)}
+.conquista{display:none;align-items:flex-start;gap:10px;margin-top:18px;padding:10px 12px;border-radius:10px;background:var(--offwhite);font-size:14px;line-height:1.45;color:var(--graphite)}
+.conquista svg{width:16px;height:16px;margin-top:2px;fill:none;stroke:var(--black);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.conquista .desfazer{margin-left:auto;padding:0 2px;min-height:24px;font-size:13px;font-weight:500;color:var(--g700);text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.conquista .desfazer:hover{color:var(--black)}
+.card.feita .conquista{display:flex}
+.corpo{margin-top:18px}
 .txt p{margin-bottom:10px;max-width:62ch;color:var(--graphite)}
 .txt strong{font-weight:600;color:var(--black)}
-.checks{list-style:none;margin:4px 0 10px}
-.checks li{position:relative;padding:0 0 8px 28px;color:var(--graphite)}
+.checks{list-style:none;margin:2px 0 10px}
+.checks li{position:relative;padding:0 0 8px 24px;color:var(--graphite)}
 .checks li::before{content:"";position:absolute;left:4px;top:12px;width:10px;height:1.5px;background:var(--g700)}
-
-/* fase 1: as quatro partes */
-.partes{list-style:none;display:grid;gap:0;margin:4px 0 12px;border-top:1px solid var(--g100)}
-@media(min-width:560px){.partes{grid-template-columns:1fr 1fr;column-gap:24px}}
-.partes li{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--g100)}
+.partes{list-style:none;display:grid;gap:10px}
+@media(min-width:560px){.partes{grid-template-columns:1fr 1fr}}
+.partes li{display:flex;gap:12px;padding:12px 14px;border-radius:12px;background:var(--offwhite)}
 .partes svg{width:22px;height:22px;margin-top:2px;fill:none;stroke:var(--black);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .partes b{display:block;font-weight:600;font-size:15px}
 .partes span{display:block;font-size:14px;line-height:1.45;color:var(--g700)}
 
-/* ações */
-.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+/* botões */
+.links{margin-top:6px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;font:600 15px/1.2 'Inter',Arial,sans-serif;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
 .btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.btn:active{transform:translateY(1px)}
 .btn-pri{background:var(--black);color:var(--white)}
 .btn-pri:hover{background:var(--graphite)}
-.btn:active{transform:translateY(1px)}
 .btn-sec{border:1.5px solid var(--black);color:var(--black);padding:11px 20px}
 .btn-sec:hover{background:var(--offwhite)}
-@media(max-width:479px){.acoes .btn{flex:1 1 100%}}
-.desfazer{display:none;min-height:44px;padding:0 4px;font-size:14px;font-weight:500;color:var(--g700);text-decoration:underline;text-underline-offset:3px}
-.desfazer:hover{color:var(--black)}
-.fase.feita .fase-ok{display:none}
-.fase.feita .desfazer{display:inline-flex;align-items:center}
-html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
+.acoes{display:flex;align-items:center;gap:10px;margin-top:22px;padding-top:18px;border-top:1px solid var(--g100)}
+.acoes .btn-pri{margin-left:auto}
+.voltar{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;font-size:15px;font-weight:500;color:var(--g700)}
+.voltar:hover{color:var(--black)}
+.voltar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.card[data-n="0"] .voltar{visibility:hidden}
+.seguir{display:none}
+.card.feita .fase-ok{display:none}
+.card.feita .seguir{display:inline-flex}
+@media(max-width:479px){.links .btn{width:100%}.acoes .btn-pri{flex:1 1 auto}}
+html:not(.js) .acoes,html:not(.js) .conquista{display:none}
 
 /* final */
-.final{margin-top:28px;padding:28px 24px;border-radius:16px;background:var(--black);color:var(--white)}
-@media(min-width:640px){.final{padding:36px 36px}}
+.final{text-align:center;padding:36px 20px 28px}
+@media(min-width:640px){.final{padding:44px 40px 32px}}
+.final .arte{margin:0 auto;border-radius:50%}
+.final h2{margin-top:16px;font-size:26px}
+.final .sub{max-width:44ch;margin:8px auto 0}
+.wins{list-style:none;max-width:460px;margin:20px auto 0;text-align:left}
+.wins li{position:relative;padding:8px 0 8px 28px;border-bottom:1px solid var(--offwhite);font-size:14px;line-height:1.45;color:var(--graphite)}
+.wins li:last-child{border-bottom:0}
+.wins li::before{content:"";position:absolute;left:4px;top:13px;width:10px;height:6px;border-left:2px solid var(--black);border-bottom:2px solid var(--black);transform:rotate(-45deg)}
+.final .acoes{justify-content:center;flex-wrap:wrap}
+.final .acoes .btn-pri{margin-left:0}
+.refazer{display:block;margin:12px auto 0;min-height:44px;font-size:14px;font-weight:500;color:var(--g700);text-decoration:underline;text-underline-offset:3px}
+.refazer:hover{color:var(--black)}
 .final[hidden]{display:none}
-.final svg.trofeu{width:36px;height:36px;fill:none;stroke:var(--white);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.final h2{margin-top:14px;font:italic 400 30px/1.15 'DM Serif Display',Georgia,serif}
-.final h2:focus{outline:none}
-.final p{margin-top:8px;max-width:52ch;color:var(--g100)}
-.final .btn-pri{background:var(--white);color:var(--black)}
-.final .btn-pri:hover{background:var(--offwhite)}
-.final .btn-sec{border-color:var(--white);color:var(--white)}
-.final .btn-sec:hover{background:var(--graphite)}
-.final :focus-visible{outline-color:var(--white)}
+@media(max-width:479px){.final .acoes .btn{flex:1 1 100%}}
+
+/* aviso de conquista */
+.toast{position:fixed;left:50%;bottom:20px;z-index:30;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100% - 32px);padding:10px 18px 10px 10px;border-radius:999px;background:var(--black);color:var(--white);font-size:14px;line-height:1.35;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}
+.toast.mostrar{opacity:1;transform:translate(-50%,0)}
+.toast i{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:var(--white);color:var(--black);font-style:normal}
+.toast i svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.toast b{display:block;font-size:12px;font-weight:600;color:var(--g100)}
 
 /* rodapé */
-.regra{margin-top:36px;padding-top:20px;border-top:1px solid var(--g100);font-size:14px;color:var(--g700)}
+.regra{margin-top:28px;font-size:14px;color:var(--g700)}
 .regra p+p{margin-top:6px}
 .regra b{font-weight:600;color:var(--black)}
 
-/* primeira pintura sem animação; movimento reduzido sem nenhuma */
-.sem-anim *,.sem-anim *::before{transition:none!important}
+.sem-anim *,.sem-anim *::before{transition:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -183,146 +202,168 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
     <p>Nove passos para começar o desafio com tudo no lugar. Você pode parar e voltar quando quiser: o progresso fica salvo neste aparelho.</p>
   </div>
 
-  <div class="progresso" role="progressbar" aria-label="Progresso da trilha" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" aria-valuetext="0 de 9 fases concluídas">
-    <div class="progresso-linha"><span><b id="contador">0 de 9</b> concluídas</span><span id="proxima"></span></div>
-    <div class="barra"><i id="barra"></i></div>
-  </div>
+  <p class="contador" id="contador">0 de 9 concluídas</p>
+  <nav class="mapa" aria-label="Fases da trilha">
+    <ol>
+      <li><button class="no" type="button" data-ir="0"><span class="num">1</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 1: Entenda o que você comprou</span></button></li>
+      <li><button class="no" type="button" data-ir="1"><span class="num">2</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 2: Assista ao Guia de Acessos</span></button></li>
+      <li><button class="no" type="button" data-ir="2"><span class="num">3</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 3: Guarde o seu contrato</span></button></li>
+      <li><button class="no" type="button" data-ir="3"><span class="num">4</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 4: Cadastre-se no Painel do Desafio</span></button></li>
+      <li><button class="no" type="button" data-ir="4"><span class="num">5</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 5: Prepare a Semana 0</span></button></li>
+      <li><button class="no" type="button" data-ir="5"><span class="num">6</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 6: Conecte o seu Claude</span></button></li>
+      <li><button class="no" type="button" data-ir="6"><span class="num">7</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 7: Saiba onde fica cada coisa</span></button></li>
+      <li><button class="no" type="button" data-ir="7"><span class="num">8</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 8: Encontre a sua dupla</span></button></li>
+      <li><button class="no" type="button" data-ir="8"><span class="num">9</span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="sr-only rotulo">Fase 9: Comece o Sprint 1</span></button></li>
+      <li><button class="no no-fim" type="button" data-ir="final" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg><span class="sr-only rotulo">Trilha concluída</span></button></li>
+    </ol>
+    <span class="mapa-fill" id="mapa-fill" aria-hidden="true"></span>
+  </nav>
 
-  <ol class="fases" id="fases">
+  <div class="cards" id="cards">
 
-    <li class="fase aberta" data-n="0" id="fase-1">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-1-corpo">
-        <span class="marca" aria-hidden="true">1<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Entenda o que você comprou</span><span class="resumo">Quatro partes, cada uma com uma função.</span><span class="conquista">Você já sabe o que comprou e para que serve cada parte.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-1-corpo"><div class="fase-dentro">
+    <section class="card atual" data-n="0" id="fase-1" aria-labelledby="fase-1-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="6" width="15" height="15" rx="4"/><rect x="27" y="6" width="15" height="15" rx="4"/><rect x="6" y="27" width="15" height="15" rx="4"/><rect x="27" y="27" width="15" height="15" rx="4"/></svg></div>
+        <div><p class="passo">Fase 1 de 9<span class="selo"> · concluída</span></p><h2 id="fase-1-titulo" tabindex="-1">Entenda o que você comprou</h2><p class="sub">Quatro partes, cada uma com uma função.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Você já sabe o que comprou e para que serve cada parte.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <ul class="partes">
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 13v4M12 12v5M16 14v3"/></svg><div><b>Painel do Desafio</b><span>O que fazer em cada semana e o envio dos prints</span></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5l5 2.5-5 2.5z"/></svg><div><b>Desafio na Hotmart</b><span>As gravações dos encontros ao vivo</span></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg><div><b>Projeto de Primeira</b><span>O método aula por aula, arquivos e templates</span></div></li>
           <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/></svg><div><b>IA de Primeira</b><span>Inteligência artificial aplicada ao escritório</span></div></li>
         </ul>
-        <div class="acoes"><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Entendi</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Entendi</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="1" id="fase-2">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-2-corpo">
-        <span class="marca" aria-hidden="true">2<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Assista ao Guia de Acessos</span><span class="resumo">O vídeo do Rodrigo com o mapa da Implementação.</span><span class="conquista">Você conhece o mapa de acessos da Implementação.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-2-corpo"><div class="fase-dentro">
+    <section class="card" data-n="1" id="fase-2" aria-labelledby="fase-2-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M20 16l12 8-12 8z"/></svg></div>
+        <div><p class="passo">Fase 2 de 9<span class="selo"> · concluída</span></p><h2 id="fase-2-titulo" tabindex="-1">Assista ao Guia de Acessos</h2><p class="sub">O vídeo do Rodrigo com o mapa da Implementação.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Você conhece o mapa de acessos da Implementação.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>No <strong>Guia de Acessos</strong>, o Rodrigo mostra os quatro lugares da Implementação e o que você faz em cada um.</p><p>Assista ao vídeo até o fim e leia o passo a passo logo abaixo dele.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/guiadeacessos/" target="_blank" rel="noopener">Abrir o Guia de Acessos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Assisti ao vídeo</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/guiadeacessos/" target="_blank" rel="noopener">Abrir o Guia de Acessos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Assisti ao vídeo</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="2" id="fase-3">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-3-corpo">
-        <span class="marca" aria-hidden="true">3<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Guarde o seu contrato</span><span class="resumo">Um contrato só, para tudo.</span><span class="conquista">Contrato em mãos. Tudo formalizado.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-3-corpo"><div class="fase-dentro">
+    <section class="card" data-n="2" id="fase-3" aria-labelledby="fase-3-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 5h16l8 8v30H13z"/><path d="M29 5v8h8M19 22h12M19 29h12M19 36h7"/><path d="M30 36l3 3 6-7"/></svg></div>
+        <div><p class="passo">Fase 3 de 9<span class="selo"> · concluída</span></p><h2 id="fase-3-titulo" tabindex="-1">Guarde o seu contrato</h2><p class="sub">Um contrato só, para tudo.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Contrato em mãos. Tudo formalizado.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>O contrato da Implementação cobre o <strong>Desafio</strong>, o <strong>Projeto de Primeira</strong> e o <strong>IA de Primeira</strong>.</p><p>O PDF fica na aula "Bem-vindo(a) e o seu contrato", em <strong>Materiais</strong>.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://hotmart.com/pt-BR/club/rodrigorosar/products/228327/content/R4jm5pLaOa" target="_blank" rel="noopener">Abrir a aula do contrato<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Baixei o contrato</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://hotmart.com/pt-BR/club/rodrigorosar/products/228327/content/R4jm5pLaOa" target="_blank" rel="noopener">Abrir a aula do contrato<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Baixei o contrato</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="3" id="fase-4">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-4-corpo">
-        <span class="marca" aria-hidden="true">4<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Cadastre-se no Painel do Desafio</span><span class="resumo">É ali que o desafio acontece, semana a semana.</span><span class="conquista">Painel ativo. O desafio já sabe quem você é.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-4-corpo"><div class="fase-dentro">
+    <section class="card" data-n="3" id="fase-4" aria-labelledby="fase-4-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="5" y="8" width="38" height="32" rx="4"/><path d="M5 16h38"/><circle cx="17" cy="28" r="5"/><path d="M27 25h10M27 31h7"/></svg></div>
+        <div><p class="passo">Fase 4 de 9<span class="selo"> · concluída</span></p><h2 id="fase-4-titulo" tabindex="-1">Cadastre-se no Painel do Desafio</h2><p class="sub">É ali que o desafio acontece, semana a semana.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Painel ativo. O desafio já sabe quem você é.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>Faça o cadastro com <strong>todos os seus dados</strong> e com o <strong>e-mail da compra</strong> da Implementação.</p><p>Se a compra foi no nome do escritório ou de um sócio, use o e-mail daquela compra.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/dashboard" target="_blank" rel="noopener">Abrir o Painel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Fiz o cadastro</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/dashboard" target="_blank" rel="noopener">Abrir o Painel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Fiz o cadastro</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="4" id="fase-5">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-5-corpo">
-        <span class="marca" aria-hidden="true">5<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Prepare a Semana 0</span><span class="resumo">Antes do primeiro sprint.</span><span class="conquista">Agenda reservada. Nenhum encontro vai passar.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-5-corpo"><div class="fase-dentro">
+    <section class="card" data-n="4" id="fase-5" aria-labelledby="fase-5-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="10" width="36" height="32" rx="4"/><path d="M6 19h36M16 5v9M32 5v9"/><path d="M17 30l5 5 9-10"/></svg></div>
+        <div><p class="passo">Fase 5 de 9<span class="selo"> · concluída</span></p><h2 id="fase-5-titulo" tabindex="-1">Prepare a Semana 0</h2><p class="sub">Antes do primeiro sprint.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Agenda reservada. Nenhum encontro vai passar.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <ul class="checks"><li>Entre no <strong>grupo oficial</strong> do desafio no WhatsApp</li><li>Confira se os três cursos aparecem na sua Hotmart</li><li>Reserve na agenda <strong>todos os encontros ao vivo</strong>: as datas estão no painel</li><li>Complete o seu perfil com foto e nome</li></ul>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/semana/0" target="_blank" rel="noopener">Abrir a Semana 0<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Preparei a Semana 0</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/semana/0" target="_blank" rel="noopener">Abrir a Semana 0<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Preparei a Semana 0</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="5" id="fase-6">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-6-corpo">
-        <span class="marca" aria-hidden="true">6<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Conecte o seu Claude</span><span class="resumo">Para o Claude guiar o desafio com você.</span><span class="conquista">Claude conectado. Agora você tem ajuda em cada entrega.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-6-corpo"><div class="fase-dentro">
+    <section class="card" data-n="5" id="fase-6" aria-labelledby="fase-6-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M18 6v8M30 6v8"/><path d="M12 14h24v8a12 12 0 01-24 0z"/><path d="M24 34v8"/></svg></div>
+        <div><p class="passo">Fase 6 de 9<span class="selo"> · concluída</span></p><h2 id="fase-6-titulo" tabindex="-1">Conecte o seu Claude</h2><p class="sub">Para o Claude guiar o desafio com você.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Claude conectado. Agora você tem ajuda em cada entrega.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>Na página inicial do painel:</p></div>
         <ul class="checks"><li>Preencha <strong>o seu kit de ferramentas</strong>: agenda, tarefas, documentos e outras</li><li>Em <strong>Conecte o seu Claude</strong>, gere o seu link pessoal e adicione no Claude</li></ul>
         <div class="txt"><p>Assim o Claude conhece o desafio, o sprint em que você está e as suas entregas.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/dashboard" target="_blank" rel="noopener">Abrir o Painel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Conectei o Claude</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/dashboard" target="_blank" rel="noopener">Abrir o Painel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Conectei o Claude</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="6" id="fase-7">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-7-corpo">
-        <span class="marca" aria-hidden="true">7<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Saiba onde fica cada coisa</span><span class="resumo">Arquivos, templates e documentos.</span><span class="conquista">Você sabe onde fica cada arquivo. Nada de procurar.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-7-corpo"><div class="fase-dentro">
+    <section class="card" data-n="6" id="fase-7" aria-labelledby="fase-7-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M5 12l12-5 14 5 12-5v29l-12 5-14-5-12 5z"/><path d="M17 7v29M31 12v29"/></svg></div>
+        <div><p class="passo">Fase 7 de 9<span class="selo"> · concluída</span></p><h2 id="fase-7-titulo" tabindex="-1">Saiba onde fica cada coisa</h2><p class="sub">Arquivos, templates e documentos.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Você sabe onde fica cada arquivo. Nada de procurar.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>Os arquivos do método <strong>não ficam dentro dos módulos de aula</strong>. Ficam na <strong>Central de Downloads</strong>, uma aula por etapa.</p><p>O <strong>Mapa do curso</strong> mostra o caminho de tudo: downloads, templates e documentos do aluno.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://hotmart.com/pt-BR/club/rodrigorosar/products/228327/content/14690QBoOd" target="_blank" rel="noopener">Abrir o Mapa do curso<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Já sei onde está</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://hotmart.com/pt-BR/club/rodrigorosar/products/228327/content/14690QBoOd" target="_blank" rel="noopener">Abrir o Mapa do curso<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Já sei onde está</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="7" id="fase-8">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-8-corpo">
-        <span class="marca" aria-hidden="true">8<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Encontre a sua dupla</span><span class="resumo">Alguém perto de você para fazer junto.</span><span class="conquista">O desafio ganhou companhia. Agora são dois no ritmo.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-8-corpo"><div class="fase-dentro">
+    <section class="card" data-n="7" id="fase-8" aria-labelledby="fase-8-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="17" cy="16" r="6"/><circle cx="32" cy="18" r="5"/><path d="M6 38c0-7 5-12 11-12s11 5 11 12M26 38c0-5 3-9 7-10 5 0 9 4 9 10"/></svg></div>
+        <div><p class="passo">Fase 8 de 9<span class="selo"> · concluída</span></p><h2 id="fase-8-titulo" tabindex="-1">Encontre a sua dupla</h2><p class="sub">Alguém perto de você para fazer junto.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>O desafio ganhou companhia. Agora são dois no ritmo.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>No painel, a busca de duplas mostra quem está fazendo o desafio na sua cidade.</p><p>Fazer em dupla ajuda a <strong>manter o ritmo</strong> nas semanas mais corridas.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/duplas" target="_blank" rel="noopener">Buscar a minha dupla<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Busquei a minha dupla</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/duplas" target="_blank" rel="noopener">Buscar a minha dupla<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Busquei a minha dupla</button><button class="btn btn-pri seguir" type="button">Próxima fase<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-    <li class="fase" data-n="8" id="fase-9">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-9-corpo">
-        <span class="marca" aria-hidden="true">9<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
-        <span class="cab-txt"><span class="titulo">Comece o Sprint 1</span><span class="resumo">No controle do seu tempo.</span><span class="conquista">Sprint 1 aberto. A implementação começou de verdade.</span><span class="sr-only estado"></span></span>
-        <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-      </button></h2>
-      <div class="fase-corpo" id="fase-9-corpo"><div class="fase-dentro">
+    <section class="card" data-n="8" id="fase-9" aria-labelledby="fase-9-titulo">
+      <div class="card-topo">
+        <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M28 6c6 2 12 8 14 14L30 32l-14-14z"/><path d="M16 18l-8 2 6 6M30 32l-2 8-6-6"/><circle cx="31" cy="17" r="3"/><path d="M12 36l-5 5"/></svg></div>
+        <div><p class="passo">Fase 9 de 9<span class="selo"> · concluída</span></p><h2 id="fase-9-titulo" tabindex="-1">Comece o Sprint 1</h2><p class="sub">No controle do seu tempo.</p></div>
+      </div>
+      <p class="conquista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>Sprint 1 aberto. A implementação começou de verdade.</span><button class="desfazer" type="button">Desfazer</button></p>
+      <div class="corpo">
         <div class="txt"><p>Abra o Sprint 1 no painel: lá estão as <strong>tarefas da semana</strong>, os materiais de apoio e o lugar para enviar os seus prints.</p><p>Dúvida no caminho? Pergunte no grupo oficial ou leve para o encontro ao vivo.</p></div>
-        <div class="acoes"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/semana/1" target="_blank" rel="noopener">Abrir o Sprint 1<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Comecei o Sprint 1</button><button class="desfazer" type="button">Marcar como não feita</button></div>
-      </div></div>
-    </li>
-  </ol>
+        <div class="links"><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/semana/1" target="_blank" rel="noopener">Abrir o Sprint 1<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      </div>
+      <div class="acoes"><button class="voltar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Anterior</button><button class="btn btn-pri fase-ok" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Concluir a trilha</button><button class="btn btn-pri seguir" type="button">Ver o resumo<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    </section>
 
-  <section class="final" id="final" aria-labelledby="final-titulo" hidden>
-    <svg class="trofeu" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 6h20v10a10 10 0 01-20 0z"/><path d="M14 9H7v3a7 7 0 007 7M34 9h7v3a7 7 0 01-7 7M24 26v8M16 42h16M19 34h10v8H19z"/></svg>
-    <h2 id="final-titulo" tabindex="-1">Tudo pronto. Bom desafio!</h2>
-    <p>A partir de agora, o painel guia cada semana. Guarde este link: ele continua com todos os atalhos da trilha.</p>
-    <div class="acoes"><a class="btn btn-pri fase-link" href="https://desafiopdp.rodrigorosar.com.br/dashboard" target="_blank" rel="noopener">Abrir o Painel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/semana/1" target="_blank" rel="noopener">Abrir o Sprint 1<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
-  </section>
+    <section class="card final" id="final" aria-labelledby="final-titulo" hidden>
+      <div class="arte" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M14 6h20v10a10 10 0 01-20 0z"/><path d="M14 9H7v3a7 7 0 007 7M34 9h7v3a7 7 0 01-7 7M24 26v8M16 42h16M19 34h10v8H19z"/></svg></div>
+      <h2 id="final-titulo" tabindex="-1">Tudo pronto. Bom desafio!</h2>
+      <p class="sub">A partir de agora, o painel guia cada semana. Veja tudo o que você já conquistou:</p>
+      <ul class="wins" id="wins"></ul>
+      <div class="acoes"><a class="btn btn-pri fase-link" href="https://desafiopdp.rodrigorosar.com.br/dashboard" target="_blank" rel="noopener">Abrir o Painel<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a><a class="btn btn-sec fase-link" href="https://desafiopdp.rodrigorosar.com.br/semana/1" target="_blank" rel="noopener">Abrir o Sprint 1<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/></svg><span class="sr-only"> (abre em nova aba)</span></a></div>
+      <button class="refazer" type="button" id="refazer">Rever a trilha desde o início</button>
+    </section>
+  </div>
 
   <footer class="regra">
     <p><b>O que fazer</b> está no Painel do Desafio. <b>Como fazer</b> está nas aulas.</p>
     <p>Travou em algum passo? <a class="fase-link" href="https://api.whatsapp.com/send?phone=5547989163007&amp;text=Ol%C3%A1%21%20Sou%20aluno%28a%29%20da%20Implementa%C3%A7%C3%A3o%20e%20travei%20na%20trilha%20de%20in%C3%ADcio." target="_blank" rel="noopener">Fale com o suporte no WhatsApp<span class="sr-only"> (abre em nova aba)</span></a>.</p>
   </footer>
-
-  <p class="sr-only" id="aviso" aria-live="polite"></p>
 </main>
 
-<!-- Sem defer: aplica o progresso salvo assim que a lista existe. A classe js
-     vem do <head>; se este arquivo falhar, trilhaSemJs() reabre todas as fases. -->
+<div class="toast" id="toast" role="status" aria-live="polite"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span><b id="toast-t"></b><span id="toast-m"></span></span></div>
+
+<!-- Sem defer: aplica o progresso salvo assim que os cards existem. A classe js
+     vem do <head>; se este arquivo falhar, trilhaSemJs() mostra todos os cards. -->
 <script src="/comecar/trilha.js" onerror="trilhaSemJs()"></script>
 </body>
 </html>
