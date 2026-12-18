@@ -127,8 +127,22 @@ var Trilha = (function () {
   }
 
   var raiz = document.documentElement;
+
+  // Saída de emergência: reabre todas as fases (função definida no <head>).
+  function semJs() {
+    if (typeof window.trilhaSemJs === 'function') window.trilhaSemJs();
+    else raiz.classList.remove('js');
+  }
+
+  try {
+    montar();
+  } catch (e) {
+    semJs();
+  }
+
+  function montar() {
   var fases = [].slice.call(document.querySelectorAll('.fase'));
-  if (fases.length !== Trilha.TOTAL) return; // HTML inesperado: deixa tudo aberto
+  if (fases.length !== Trilha.TOTAL) { semJs(); return; } // HTML inesperado: deixa tudo aberto
 
   var final = document.getElementById('final');
   var barra = document.getElementById('barra');
@@ -147,7 +161,6 @@ var Trilha = (function () {
       var aberta = estado.aberta === n;
       f.classList.toggle('feita', feita);
       f.classList.toggle('aberta', aberta);
-      f.classList.toggle('fechada', !aberta);
       f.querySelector('.fase-cab').setAttribute('aria-expanded', String(aberta));
       var corpo = f.querySelector('.fase-corpo');
       if (aberta) corpo.removeAttribute('inert'); else corpo.setAttribute('inert', '');
@@ -164,14 +177,15 @@ var Trilha = (function () {
 
   function levarAte(el, foco) {
     var comportamento = reduzMovimento() ? 'auto' : 'smooth';
-    // espera o fechamento da fase anterior para não rolar para um ponto que ainda se move
+    // foco já, para o teclado e o leitor de tela não caírem no topo da página
+    if (foco) foco.focus({ preventScroll: true });
+    // a rolagem espera a fase anterior fechar, para não mirar um ponto que ainda se move
     window.setTimeout(function () {
       // só rola se o destino (já aberto) não couber inteiro na tela
       var caixa = el.getBoundingClientRect();
       if (caixa.top < 0 || caixa.bottom > window.innerHeight) {
         el.scrollIntoView({ behavior: comportamento, block: 'start' });
       }
-      if (foco) foco.focus({ preventScroll: true });
     }, reduzMovimento() ? 0 : 300);
   }
 
@@ -215,10 +229,11 @@ var Trilha = (function () {
     });
   });
 
-  // primeira pintura sem animar o fechamento das fases
+  // aplica o progresso salvo sem animar (a classe js já veio do <head>)
   raiz.classList.add('js', 'sem-anim');
   pintar();
   window.requestAnimationFrame(function () {
     window.requestAnimationFrame(function () { raiz.classList.remove('sem-anim'); });
   });
+  }
 })();

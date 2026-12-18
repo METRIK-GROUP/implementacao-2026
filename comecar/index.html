@@ -10,6 +10,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-TMJSB79');</script>
 <!-- End Google Tag Manager -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>
+  // Marca a página como "com JavaScript" antes da primeira pintura: as fases
+  // 2 a 9 já nascem fechadas, sem abrir e encolher (CLS). Se trilha.js não
+  // carregar ou falhar, trilhaSemJs() reabre tudo e os links seguem visíveis.
+  document.documentElement.classList.add('js');
+  function trilhaSemJs() {
+    document.documentElement.classList.remove('js');
+    [].forEach.call(document.querySelectorAll('.fase-cab'), function (b) { b.setAttribute('aria-expanded', 'true'); });
+  }
+</script>
 <meta name="theme-color" content="#1E1E1E">
 <meta name="format-detection" content="telephone=no">
 <!--
@@ -64,12 +74,13 @@ h1{font:700 28px/1.15 'Maven Pro',Arial,sans-serif;letter-spacing:-.01em}
 
 /* progresso */
 .progresso{margin:24px 0 8px}
-.progresso-linha{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;font-size:14px;color:var(--g700)}
+.progresso-linha{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;font-size:14px;color:var(--g700)}
 .progresso-linha b{font-weight:600;color:var(--black);font-variant-numeric:tabular-nums}
 .barra{margin-top:8px;height:4px;border-radius:2px;background:var(--g100);overflow:hidden}
 .barra i{display:block;height:100%;background:var(--black);transform-origin:left;transform:scaleX(0);transition:transform .4s var(--ease)}
 html:not(.js) .progresso{display:none}
-#proxima{min-width:0;margin-left:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#proxima{min-width:0;text-align:right}
+@media(max-width:479px){.progresso-linha{flex-direction:column;align-items:flex-start}#proxima{text-align:left}}
 
 /* lista de fases: linha do tempo à esquerda, sem cartões */
 .fases{list-style:none;margin-top:16px}
@@ -98,7 +109,7 @@ html:not(.js) .seta{display:none}
 
 /* corpo da fase: abre e fecha pela altura do grid, sem medir em JS */
 .fase-corpo{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s var(--ease),visibility 0s}
-.fase.fechada .fase-corpo{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s var(--ease),visibility 0s .22s}
+html.js .fase:not(.aberta) .fase-corpo{grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s var(--ease),visibility 0s .22s}
 .fase-dentro{min-height:0;overflow:hidden;padding-left:calc(var(--marca) + var(--vao))}
 .fase-dentro>:first-child{margin-top:2px}
 .fase-dentro>:last-child{margin-bottom:22px}
@@ -106,7 +117,7 @@ html:not(.js) .seta{display:none}
 .txt strong{font-weight:600;color:var(--black)}
 .checks{list-style:none;margin:4px 0 10px}
 .checks li{position:relative;padding:0 0 8px 28px;color:var(--graphite)}
-.checks li::before{content:"";position:absolute;left:2px;top:5px;width:14px;height:14px;border:1.5px solid var(--g300);border-radius:4px}
+.checks li::before{content:"";position:absolute;left:4px;top:12px;width:10px;height:1.5px;background:var(--g700)}
 
 /* fase 1: as quatro partes */
 .partes{list-style:none;display:grid;gap:0;margin:4px 0 12px;border-top:1px solid var(--g100)}
@@ -196,8 +207,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="1" id="fase-2">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-2-corpo">
+    <li class="fase" data-n="1" id="fase-2">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-2-corpo">
         <span class="marca" aria-hidden="true">2<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Assista ao Guia de Acessos</span><span class="resumo">O vídeo do Rodrigo com o mapa da Implementação.</span><span class="conquista">Você conhece o mapa de acessos da Implementação.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -208,8 +219,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="2" id="fase-3">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-3-corpo">
+    <li class="fase" data-n="2" id="fase-3">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-3-corpo">
         <span class="marca" aria-hidden="true">3<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Guarde o seu contrato</span><span class="resumo">Um contrato só, para tudo.</span><span class="conquista">Contrato em mãos. Tudo formalizado.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -220,8 +231,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="3" id="fase-4">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-4-corpo">
+    <li class="fase" data-n="3" id="fase-4">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-4-corpo">
         <span class="marca" aria-hidden="true">4<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Cadastre-se no Painel do Desafio</span><span class="resumo">É ali que o desafio acontece, semana a semana.</span><span class="conquista">Painel ativo. O desafio já sabe quem você é.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -232,8 +243,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="4" id="fase-5">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-5-corpo">
+    <li class="fase" data-n="4" id="fase-5">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-5-corpo">
         <span class="marca" aria-hidden="true">5<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Prepare a Semana 0</span><span class="resumo">Antes do primeiro sprint.</span><span class="conquista">Agenda reservada. Nenhum encontro vai passar.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -244,8 +255,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="5" id="fase-6">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-6-corpo">
+    <li class="fase" data-n="5" id="fase-6">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-6-corpo">
         <span class="marca" aria-hidden="true">6<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Conecte o seu Claude</span><span class="resumo">Para o Claude guiar o desafio com você.</span><span class="conquista">Claude conectado. Agora você tem ajuda em cada entrega.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -258,8 +269,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="6" id="fase-7">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-7-corpo">
+    <li class="fase" data-n="6" id="fase-7">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-7-corpo">
         <span class="marca" aria-hidden="true">7<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Saiba onde fica cada coisa</span><span class="resumo">Arquivos, templates e documentos.</span><span class="conquista">Você sabe onde fica cada arquivo. Nada de procurar.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -270,8 +281,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="7" id="fase-8">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-8-corpo">
+    <li class="fase" data-n="7" id="fase-8">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-8-corpo">
         <span class="marca" aria-hidden="true">8<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Encontre a sua dupla</span><span class="resumo">Alguém perto de você para fazer junto.</span><span class="conquista">O desafio ganhou companhia. Agora são dois no ritmo.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -282,8 +293,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
       </div></div>
     </li>
 
-    <li class="fase aberta" data-n="8" id="fase-9">
-      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="true" aria-controls="fase-9-corpo">
+    <li class="fase" data-n="8" id="fase-9">
+      <h2 class="fase-h"><button class="fase-cab" type="button" aria-expanded="false" aria-controls="fase-9-corpo">
         <span class="marca" aria-hidden="true">9<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
         <span class="cab-txt"><span class="titulo">Comece o Sprint 1</span><span class="resumo">No controle do seu tempo.</span><span class="conquista">Sprint 1 aberto. A implementação começou de verdade.</span><span class="sr-only estado"></span></span>
         <svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -310,9 +321,8 @@ html:not(.js) .fase-ok,html:not(.js) .desfazer{display:none}
   <p class="sr-only" id="aviso" aria-live="polite"></p>
 </main>
 
-<!-- Sem defer de propósito: roda logo depois da lista, antes da primeira pintura,
-     então as fases fechadas não aparecem abertas por um instante. Se este arquivo
-     falhar, todas as fases ficam abertas e os links continuam funcionando. -->
-<script src="/comecar/trilha.js"></script>
+<!-- Sem defer: aplica o progresso salvo assim que a lista existe. A classe js
+     vem do <head>; se este arquivo falhar, trilhaSemJs() reabre todas as fases. -->
+<script src="/comecar/trilha.js" onerror="trilhaSemJs()"></script>
 </body>
 </html>
